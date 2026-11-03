@@ -1,6 +1,13 @@
 add_library(KF6XmlGui)
 add_library(KF6::XmlGui ALIAS KF6XmlGui)
 
+qt_extract_metatypes(KF6XmlGui OUTPUT_FILES METATYPES_FILE)
+
+# see https://qt-project.atlassian.net/browse/QTBUG-123052
+# might be replaced with proper Qt API once that exists
+get_filename_component(METATYPES_FILE_NAME ${METATYPES_FILE} NAME)
+target_sources(KF6XmlGui INTERFACE $<INSTALL_INTERFACE:${KDE_INSTALL_QTMETATYPESDIR}/${METATYPES_FILE_NAME}>)
+
 set_target_properties(KF6XmlGui PROPERTIES
     VERSION     ${KXMLGUI_VERSION}
     SOVERSION   ${KXMLGUI_SOVERSION}
@@ -42,6 +49,7 @@ target_sources(KF6XmlGui PRIVATE
   kswitchlanguagedialog_p.cpp
   ktoggletoolbaraction.cpp
   ktoolbar.cpp
+  ktoolbareditor.cpp
   ktoolbarhandler.cpp
   ktoolbarhelper.cpp
   ktooltiphelper.cpp
@@ -130,6 +138,7 @@ ecm_generate_headers(KXmlGui_CamelCase_HEADERS
   KShortcutWidget
   KToggleToolBarAction
   KToolBar
+  KToolBarEditor
   KToolTipHelper
   KXMLGUIBuilder
   KXMLGUIClient
@@ -143,6 +152,7 @@ ecm_generate_headers(KXmlGui_CamelCase_HEADERS
 ecm_generate_qdoc(KF6XmlGui kxmlgui.qdocconf)
 
 install(TARGETS KF6XmlGui EXPORT KF6XmlGuiTargets ${KF_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES ${METATYPES_FILE} DESTINATION ${KDE_INSTALL_QTMETATYPESDIR})
 
 install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/kxmlgui_export.h
