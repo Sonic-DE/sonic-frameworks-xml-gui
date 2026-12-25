@@ -66,8 +66,7 @@ KRulerTest::KRulerTest()
     bigwidget->setFrameStyle(QFrame::WinPanel | QFrame::Sunken);
 
     //  QRect bwrect = bigwidget->frameRect();
-    //  qDebug("big rect: top%i left%i bottom%i right%i",
-    //    bwrect.top(), bwrect.left(), bwrect.bottom(), bwrect.right());
+    //  sonicDebug() << "big rect:" << bwrect;
     hruler = new KRuler(Qt::Horizontal, mainframe);
     //  hruler->setRange( bwrect.left(), bwrect.right() );
     hruler->setRange(0, 1000);

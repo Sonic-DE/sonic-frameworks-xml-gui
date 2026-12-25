@@ -7,7 +7,6 @@
 
 #include "kmenumenuhandler_p.h"
 
-#include "debug.h"
 #include "kactioncollection.h"
 #include "kmainwindow.h"
 #include "kshortcutwidget.h"
@@ -15,6 +14,7 @@
 #include "kxmlguibuilder.h"
 #include "kxmlguiclient.h"
 #include "kxmlguifactory.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QContextMenuEvent>
@@ -165,7 +165,7 @@ void KMenuMenuHandler::slotAddToToolBar(int tb)
         collection = findParentCollection(factory, m_popupAction);
     }
     if (!collection) {
-        qCWarning(DEBUG_KXMLGUI) << "Cannot find the action collection for action " << actionName;
+        sonicWarning() << "Cannot find the action collection for action " << actionName;
         return;
     }
 
@@ -188,7 +188,7 @@ void KMenuMenuHandler::slotAddToToolBar(int tb)
         QDomElement elem = n.toElement();
         if (!elem.isNull() && elem.tagName() == tagToolBar && elem.attribute(attrName) == toolbar->objectName()) {
             if (elem.attribute(attrNoEdit) == QLatin1String("true")) {
-                qCWarning(DEBUG_KXMLGUI) << "The toolbar is not editable";
+                sonicWarning() << "The toolbar is not editable";
                 return;
             }
             toolbarElem = elem;

@@ -8,12 +8,12 @@
 
 #include "kxmlguiclient.h"
 
-#include "debug.h"
 #include "kactioncollection.h"
 #include "kxmlguibuilder.h"
 #include "kxmlguifactory.h"
 #include "kxmlguiversionhandler_p.h"
 #include "utils_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QCoreApplication>
@@ -83,7 +83,7 @@ KXMLGUIClient::~KXMLGUIClient()
     }
 
     if (d->m_factory) {
-        qCWarning(DEBUG_KXMLGUI)
+        sonicWarning()
             << this << "deleted without having been removed from the factory first. This will leak standalone popupmenus and could lead to crashes.";
         d->m_factory->forgetClient(this);
     }
@@ -230,7 +230,7 @@ void KXMLGUIClient::setXMLFile(const QString &_file, bool merge, bool setXMLDoc)
     if (allFiles.isEmpty() && !_file.isEmpty()) {
         // if a non-empty file gets passed and we can't find it,
         // inform the developer using some debug output
-        qCWarning(DEBUG_KXMLGUI) << "cannot find .rc file" << _file << "for component" << componentName();
+        sonicWarning() << "cannot find .rc file" << _file << "for component" << componentName();
     }
 
     // make sure to merge the settings from any file specified by setLocalXMLFile()
@@ -258,7 +258,7 @@ void KXMLGUIClient::setLocalXMLFile(const QString &file)
 void KXMLGUIClient::replaceXMLFile(const QString &xmlfile, const QString &localxmlfile, bool merge)
 {
     if (!QDir::isAbsolutePath(xmlfile)) {
-        qCWarning(DEBUG_KXMLGUI) << "xml file" << xmlfile << "is not an absolute path";
+        sonicWarning() << "xml file" << xmlfile << "is not an absolute path";
     }
 
     setLocalXMLFile(localxmlfile);
@@ -303,8 +303,8 @@ void KXMLGUIClient::setXML(const QString &document, bool merge)
     if (!document.isEmpty()) {
         const QDomDocument::ParseResult result = doc.setContent(document);
         if (!result) {
-            qCCritical(DEBUG_KXMLGUI) << "Error parsing XML document:" << result.errorMessage << "at line" << result.errorLine << "column"
-                                      << result.errorColumn;
+            sonicCritical() << "Error parsing XML document:" << result.errorMessage << "at line" << result.errorLine << "column"
+                            << result.errorColumn;
             setDOMDocument(QDomDocument(), merge); // otherwise empty menus from ui_standards.rc stay around
             return;
         }
@@ -328,7 +328,7 @@ void KXMLGUIClient::setDOMDocument(const QDomDocument &document, bool merge)
         // strange to it
         base = d->m_doc.documentElement();
 
-        // qCDebug(DEBUG_KXMLGUI) << "Result of xmlgui merging:" << d->m_doc.toString();
+        // sonicDebug() << "Result of xmlgui merging:" << d->m_doc.toString();
 
         // we want some sort of failsafe.. just in case
         if (base.isNull()) {
@@ -694,7 +694,7 @@ void KXMLGUIClient::addStateActionEnabled(const QString &state, const QString &a
     StateChange stateChange = getActionsToChangeForState(state);
 
     stateChange.actionsToEnable.append(action);
-    // qCDebug(DEBUG_KXMLGUI) << "KXMLGUIClient::addStateActionEnabled( " << state << ", " << action << ")";
+    // sonicDebug() << "KXMLGUIClient::addStateActionEnabled( " << state << ", " << action << ")";
 
     d->m_actionsStateMap.insert(state, stateChange);
 }
@@ -704,7 +704,7 @@ void KXMLGUIClient::addStateActionDisabled(const QString &state, const QString &
     StateChange stateChange = getActionsToChangeForState(state);
 
     stateChange.actionsToDisable.append(action);
-    // qCDebug(DEBUG_KXMLGUI) << "KXMLGUIClient::addStateActionDisabled( " << state << ", " << action << ")";
+    // sonicDebug() << "KXMLGUIClient::addStateActionDisabled( " << state << ", " << action << ")";
 
     d->m_actionsStateMap.insert(state, stateChange);
 }

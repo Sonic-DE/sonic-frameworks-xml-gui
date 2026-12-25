@@ -18,9 +18,9 @@
 #include <KSharedConfig>
 #include <QDir>
 
-#include "debug.h"
 #include "kactioncollection.h"
 #include "kxmlguiclient.h"
+#include <Sonic/Logging/Log>
 
 bool KShortcutSchemesHelper::saveShortcutScheme(const QList<KActionCollection *> &collections, const QString &schemeName)
 {
@@ -48,7 +48,7 @@ bool KShortcutSchemesHelper::saveShortcutScheme(const QList<KActionCollection *>
     }
     const auto componentNames = collectionsByClientName.uniqueKeys();
     for (const QString &componentName : componentNames) {
-        qCDebug(DEBUG_KXMLGUI) << "Considering component" << componentName;
+        sonicDebug() << "Considering component" << componentName;
         QDomDocument doc;
         QDomElement docElem = doc.createElement(QStringLiteral("gui"));
         docElem.setAttribute(QStringLiteral("version"), QStringLiteral("1"));
@@ -59,7 +59,7 @@ bool KShortcutSchemesHelper::saveShortcutScheme(const QList<KActionCollection *>
 
         const auto componentCollections = collectionsByClientName.values(componentName);
         for (KActionCollection *collection : componentCollections) {
-            qCDebug(DEBUG_KXMLGUI) << "Saving shortcut scheme for action collection with" << collection->actions().count() << "actions";
+            sonicDebug() << "Saving shortcut scheme for action collection with" << collection->actions().count() << "actions";
 
             const auto collectionActions = collection->actions();
             for (QAction *action : collectionActions) {
@@ -69,7 +69,7 @@ bool KShortcutSchemesHelper::saveShortcutScheme(const QList<KActionCollection *>
 
                 const QString actionName = action->objectName();
                 const QString shortcut = QKeySequence::listToString(action->shortcuts());
-                // qCDebug(DEBUG_KXMLGUI) << "action" << actionName << "has shortcut" << shortcut;
+                // sonicDebug() << "action" << actionName << "has shortcut" << shortcut;
                 if (!shortcut.isEmpty()) {
                     QDomElement act_elem = doc.createElement(QStringLiteral("Action"));
                     act_elem.setAttribute(QStringLiteral("name"), actionName);
@@ -83,11 +83,11 @@ bool KShortcutSchemesHelper::saveShortcutScheme(const QList<KActionCollection *>
         if (elem.childNodes().isEmpty()) {
             QFile::remove(schemeFileName);
         } else {
-            qCDebug(DEBUG_KXMLGUI) << "saving to" << schemeFileName;
+            sonicDebug() << "saving to" << schemeFileName;
             QDir().mkpath(QFileInfo(schemeFileName).absolutePath());
             QFile schemeFile(schemeFileName);
             if (!schemeFile.open(QFile::WriteOnly | QFile::Truncate)) {
-                qCDebug(DEBUG_KXMLGUI) << "COULD NOT WRITE" << schemeFileName;
+                sonicDebug() << "COULD NOT WRITE" << schemeFileName;
                 return false;
             }
 

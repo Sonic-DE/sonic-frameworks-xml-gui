@@ -2,6 +2,11 @@
 
 The shared building block that gives SonicDE apps their menus, toolbars and customisable keyboard shortcuts.
 
+## Unreleased
+
+- Messages about menus, toolbars and shortcuts now go to the app's SonicDE log file.
+- Behind the scenes: QML tools in apps can now check how they use the toolbar editor.
+
 ## 6.31.0.1 (2026-11-10)
 
 - The About dialog in apps now shows SonicDE's name and icon.

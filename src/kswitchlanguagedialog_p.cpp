@@ -7,7 +7,7 @@
 
 #include "kswitchlanguagedialog_p.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QApplication>
 #include <QDialogButtonBox>
@@ -203,19 +203,19 @@ void KSwitchLanguageDialog::removeButtonClicked()
 {
     QObject const *signalSender = sender();
     if (!signalSender) {
-        qCCritical(DEBUG_KXMLGUI) << "KSwitchLanguageDialog::removeButtonClicked() called directly, not using signal";
+        sonicCritical() << "KSwitchLanguageDialog::removeButtonClicked() called directly, not using signal";
         return;
     }
 
     QPushButton *removeButton = const_cast<QPushButton *>(::qobject_cast<const QPushButton *>(signalSender));
     if (!removeButton) {
-        qCCritical(DEBUG_KXMLGUI) << "KSwitchLanguageDialog::removeButtonClicked() called from something else than QPushButton";
+        sonicCritical() << "KSwitchLanguageDialog::removeButtonClicked() called from something else than QPushButton";
         return;
     }
 
     QMap<QPushButton *, LanguageRowData>::iterator it = d->languageRows.find(removeButton);
     if (it == d->languageRows.end()) {
-        qCCritical(DEBUG_KXMLGUI) << "KSwitchLanguageDialog::removeButtonClicked called from unknown QPushButton";
+        sonicCritical() << "KSwitchLanguageDialog::removeButtonClicked called from unknown QPushButton";
         return;
     }
 

@@ -3,6 +3,10 @@ include(ECMMarkAsTest)
 
 find_package(Qt6 ${REQUIRED_QT_VERSION} CONFIG REQUIRED Test)
 
+add_library(xmlgui_tests_logging STATIC sonic_logging_component.cpp)
+target_link_libraries(xmlgui_tests_logging PUBLIC Sonic::Logging)
+link_libraries(xmlgui_tests_logging)
+
 macro(xmlgui_executable_tests)
   foreach(_testname ${ARGN})
     add_executable(${_testname} ${_testname}.cpp)

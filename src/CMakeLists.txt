@@ -70,15 +70,7 @@ endif()
 # add the resource file
 target_sources(KF6XmlGui PRIVATE
     kxmlgui.qrc
-)
-
-ecm_qt_declare_logging_category(KF6XmlGui
-    HEADER debug.h
-    IDENTIFIER DEBUG_KXMLGUI
-    CATEGORY_NAME kf.xmlgui
-    OLD_CATEGORY_NAMES kf5.kxmlgui
-    DESCRIPTION "KXmlGui"
-    EXPORT KXMLGUI
+    sonic_logging_component.cpp
 )
 
 ki18n_wrap_ui(KF6XmlGui
@@ -117,6 +109,7 @@ PRIVATE
     KF6::I18n                #i18n and i18nc in many places
     KF6::IconThemes         #KIconLoader and KIconThemes in KToolBar
     KF6::IconWidgets        #KIconDialog
+    Sonic::Logging
 )
 if (HAVE_QTDBUS)
   target_link_libraries(KF6XmlGui PUBLIC Qt6::DBus) #QDBus connect to signal in KToolBar
@@ -164,12 +157,6 @@ install(FILES
 if(BUILD_DESIGNERPLUGIN)
     add_subdirectory(designer)
 endif()
-
-ecm_qt_install_logging_categories(
-    EXPORT KXMLGUI
-    FILE kxmlgui.categories
-    DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-)
 
 ecm_add_installed_library_check(KF6XmlGui
     PACKAGE_NAME "KF6XmlGui"

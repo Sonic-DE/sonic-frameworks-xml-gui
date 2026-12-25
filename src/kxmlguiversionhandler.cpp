@@ -194,7 +194,7 @@ KXmlGuiVersionHandler::KXmlGuiVersionHandler(const QStringList &files)
     for (; docIt != docEnd; ++docIt) {
         const QString versionStr = KXMLGUIClient::findVersionNumber((*docIt).data);
         if (versionStr.isEmpty()) {
-            // qCDebug(DEBUG_KXMLGUI) << "found no version in" << (*docIt).file;
+            // sonicDebug() << "found no version in" << (*docIt).file;
             continue;
         }
 
@@ -203,11 +203,11 @@ KXmlGuiVersionHandler::KXmlGuiVersionHandler(const QStringList &files)
         if (!ok) {
             continue;
         }
-        // qCDebug(DEBUG_KXMLGUI) << "found version" << version << "for" << (*docIt).file;
+        // sonicDebug() << "found version" << version << "for" << (*docIt).file;
 
         if (version > bestVersion) {
             best = docIt;
-            // qCDebug(DEBUG_KXMLGUI) << "best version is now " << version;
+            // sonicDebug() << "best version is now " << version;
             bestVersion = version;
         }
     }
@@ -268,7 +268,7 @@ KXmlGuiVersionHandler::KXmlGuiVersionHandler(const QStringList &files)
         m_doc = (*best).data;
         m_file = (*best).file;
     } else {
-        // qCDebug(DEBUG_KXMLGUI) << "returning first one...";
+        // sonicDebug() << "returning first one...";
         const auto &[file, data] = allDocuments.at(0);
         m_file = file;
         m_doc = data;

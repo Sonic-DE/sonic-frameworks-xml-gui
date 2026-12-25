@@ -13,8 +13,8 @@
 */
 #include "config-xmlgui.h"
 
-#include "debug.h"
 #include "kshortcutsdialog_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QTreeWidgetItem>
@@ -32,7 +32,7 @@ KShortcutsEditorItem::KShortcutsEditorItem(QTreeWidgetItem *parent, QAction *act
     m_id = m_action->objectName();
     m_actionNameInTable = i18nc("@item:intable Action name in shortcuts configuration", "%1", KLocalizedString::removeAcceleratorMarker(m_action->text()));
     if (m_actionNameInTable.isEmpty()) {
-        qCWarning(DEBUG_KXMLGUI) << "Action without text!" << m_action->objectName();
+        sonicWarning() << "Action without text!" << m_action->objectName();
         m_actionNameInTable = m_id;
     }
 

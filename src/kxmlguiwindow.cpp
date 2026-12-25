@@ -12,7 +12,7 @@
 */
 
 #include "kxmlguiwindow.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "kactioncollection.h"
 #include "kmainwindow_p.h"
@@ -423,9 +423,9 @@ void KXmlGuiWindow::createGUI(const QString &xmlfile)
 
     // Help beginners who call setXMLFile and then setupGUI...
     if (!xmlFile().isEmpty() && xmlFile() != windowXmlFile) {
-        qCWarning(DEBUG_KXMLGUI) << "You called setXMLFile(" << xmlFile() << ") and then createGUI or setupGUI,"
-                                 << "which also calls setXMLFile and will overwrite the file you have previously set.\n"
-                                 << "You should call createGUI(" << xmlFile() << ") or setupGUI(<options>," << xmlFile() << ") instead.";
+        sonicWarning() << "You called setXMLFile(" << xmlFile() << ") and then createGUI or setupGUI,"
+                       << "which also calls setXMLFile and will overwrite the file you have previously set.\n"
+                       << "You should call createGUI(" << xmlFile() << ") or setupGUI(<options>," << xmlFile() << ") instead.";
     }
 
     // we always want to load in our global standards file

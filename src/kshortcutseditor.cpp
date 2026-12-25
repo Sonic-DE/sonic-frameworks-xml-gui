@@ -17,8 +17,8 @@
 #include "kshortcutseditor.h"
 
 // The following is needed for KShortcutsEditorPrivate
-#include "debug.h"
 #include "kshortcutsdialog_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QHeaderView>
@@ -353,7 +353,7 @@ bool KShortcutsEditorPrivate::addAction(QAction *action, QTreeWidgetItem *parent
     // it. That name will change at will and will break loading and writing
     QString actionName = action->objectName();
     if (actionName.isEmpty() || actionName.startsWith(QLatin1String("unnamed-"))) {
-        qCCritical(DEBUG_KXMLGUI) << "Skipping action without name " << action->text() << "," << actionName << "!";
+        sonicCritical() << "Skipping action without name " << action->text() << "," << actionName << "!";
         return false;
     }
 

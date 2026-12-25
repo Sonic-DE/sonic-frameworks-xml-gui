@@ -5,6 +5,8 @@
 #include <QTest>
 #include <QTextEdit>
 
+#include <Sonic/Logging/Log>
+
 #include <cstdlib>
 
 #include <KActionMenu>
@@ -277,7 +279,7 @@ void TestWindow::slotCompletionsMenu(QAction *action)
 
 TestWindow::~TestWindow()
 {
-    qDebug() << "kwindowtest finished";
+    sonicDebug() << "kwindowtest finished";
 }
 
 void TestWindow::beFixed()

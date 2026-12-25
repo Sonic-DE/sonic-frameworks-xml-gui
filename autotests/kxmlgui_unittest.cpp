@@ -10,7 +10,6 @@
 #include "testxmlguiwindow.h"
 
 #include <QAction>
-#include <QDebug>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QHBoxLayout>
@@ -19,6 +18,7 @@
 #include <QShowEvent>
 #include <QTest>
 #include <QWidget>
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -122,7 +122,7 @@ void KXmlGui_UnitTest::initTestCase()
     // Leftover configuration breaks testAutoSaveSettings
     const QString configFile = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, KSharedConfig::openConfig()->name());
     if (!configFile.isEmpty()) {
-        qDebug() << "Removing old config file";
+        sonicDebug() << "Removing old config file";
         QFile::remove(configFile);
         KSharedConfig::openConfig()->reparseConfiguration();
     }
@@ -296,7 +296,7 @@ void KXmlGui_UnitTest::testVersionHandlerNewVersionUserChanges()
     // But of course by now it says "version=5" in it :)
     QCOMPARE(fileToVersionMap.value(versionHandler.finalFile()), 2);
     const QString finalDoc = versionHandler.finalDocument();
-    // qDebug() << finalDoc;
+    // sonicDebug() << finalDoc;
     QVERIFY(finalDoc.startsWith(QLatin1String("<?xml")));
     QVERIFY(finalDoc.contains(QLatin1String("version=\"5\"")));
     // Check that the shortcuts defined by the user were kept
@@ -323,7 +323,7 @@ static QStringList collectMenuNames(KXMLGUIFactory &factory)
 void debugActions(const QList<QAction *> &actions)
 {
     for (QAction *action : actions) {
-        qDebug() << (action->isSeparator() ? QString::fromLatin1("separator") : action->objectName());
+        sonicDebug() << (action->isSeparator() ? QString::fromLatin1("separator") : action->objectName());
     }
 }
 
@@ -405,7 +405,7 @@ void KXmlGui_UnitTest::testPartMerging()
                  << QStringLiteral("file_quit"));
     // clang-format on
 
-    qDebug() << "Now merging the part";
+    sonicDebug() << "Now merging the part";
 
     const QByteArray partXml =
         "<!DOCTYPE gui SYSTEM \"kpartgui.dtd\">\n"
@@ -439,7 +439,7 @@ void KXmlGui_UnitTest::testPartMerging()
                                          partClient.actionCollection()->action(QStringLiteral("action2"))};
 
     for (int i = 0; i < 5; ++i) {
-        // qDebug() << "addClient, iteration" << i;
+        // sonicDebug() << "addClient, iteration" << i;
         factory.addClient(&partClient);
         partClient.plugActionList(QStringLiteral("action_list"), actionList);
 
@@ -555,7 +555,7 @@ void KXmlGui_UnitTest::testPartMergingSettings() // #252911
     TestGuiClient hostClient;
     hostClient.createActions(QStringList() << QStringLiteral("options_configure_keybinding") << QStringLiteral("options_configure_toolbars"));
     hostClient.createGUI(hostXml, true /*ui_standards.rc*/);
-    // qDebug() << hostClient.domDocument().toString();
+    // sonicDebug() << hostClient.domDocument().toString();
     KMainWindow mainWindow;
     KXMLGUIBuilder builder(&mainWindow);
     KXMLGUIFactory factory(&builder);
@@ -698,7 +698,7 @@ void KXmlGui_UnitTest::testUiStandardsMerging()
     factory.addClient(&client);
 
     const QStringList containerNames = collectMenuNames(factory);
-    // qDebug() << containerNames;
+    // sonicDebug() << containerNames;
     QCOMPARE(containerNames, expectedMenus);
 
     factory.removeClient(&client);
@@ -737,7 +737,7 @@ void KXmlGui_UnitTest::testActionListAndSeparator()
                  QStringList() << QStringLiteral("separator") // that's ok, QMenuPrivate::filterActions won't show it
                                << QStringLiteral("view_add_to_new_group"));
 
-    qDebug() << "Now plugging the actionlist";
+    sonicDebug() << "Now plugging the actionlist";
 
     QAction *action1 = new QAction(this);
     action1->setObjectName(QStringLiteral("action1"));
@@ -763,7 +763,7 @@ void KXmlGui_UnitTest::testActionListAndSeparator()
     expectedActions << QStringLiteral("action3");
     checkActions(menu->actions(), expectedActions);
 
-    qDebug() << "Now remove+add gui client";
+    sonicDebug() << "Now remove+add gui client";
 
     // While I'm here, what happens with the action list if I remove+add the guiclient,
     // like KXmlGuiWindow::newToolBarConfig does?
@@ -777,7 +777,7 @@ void KXmlGui_UnitTest::testActionListAndSeparator()
     checkActions(menu->actions(),
                  QStringList() << QStringLiteral("separator") // yep, it removed the actionlist thing...
                                << QStringLiteral("view_add_to_new_group"));
-    qDebug() << "Now plugging the actionlist again";
+    sonicDebug() << "Now plugging the actionlist again";
     client.plugActionList(QStringLiteral("second_list"), secondActionList);
     client.plugActionList(QStringLiteral("view_groups_list"), actionList);
     checkActions(menu->actions(), expectedActions);
@@ -814,7 +814,7 @@ void KXmlGui_UnitTest::testHiddenToolBar()
     KXMLGUIFactory *factory = mainWindow.guiFactory();
     QVERIFY(!factory->container(QStringLiteral("visibleToolBar"), &mainWindow)->isHidden());
     KToolBar *hiddenToolBar = qobject_cast<KToolBar *>(factory->container(QStringLiteral("hiddenToolBar"), &mainWindow));
-    qDebug() << hiddenToolBar;
+    sonicDebug() << hiddenToolBar;
     QVERIFY(hiddenToolBar->isHidden());
 
     // Now open KEditToolBar (#105525)
@@ -985,7 +985,7 @@ void KXmlGui_UnitTest::testDeletedContainers() // deleted="true"
     mainWindow.createGUI();
     KXMLGUIFactory *factory = mainWindow.guiFactory();
 
-    // qDebug() << "containers:" << factory->containers("ToolBar");
+    // sonicDebug() << "containers:" << factory->containers("ToolBar");
     QVERIFY(!factory->container(QStringLiteral("mainToolBar"), &mainWindow));
     QVERIFY(!factory->container(QStringLiteral("visibleToolBar"), &mainWindow)->isHidden());
     QVERIFY(!factory->container(QStringLiteral("deletedToolBar"), &mainWindow));
@@ -1084,7 +1084,7 @@ void KXmlGui_UnitTest::testXMLFileReplacement()
     // first make sure that the "original" file is loaded, correctly
     client.setXMLFilePublic(filenameOrig);
     QString xml = client.domDocument().toString();
-    // qDebug() << xml;
+    // sonicDebug() << xml;
     QVERIFY(xml.contains(QLatin1String("<Action name=\"print\"")));
     QVERIFY(!xml.contains(QLatin1String("<Action name=\"home\"")));
     QVERIFY(!xml.contains(QLatin1String("<ActionProperties>")));
@@ -1108,7 +1108,7 @@ void KXmlGui_UnitTest::testXMLFileReplacement()
     QFile::remove(filenameLocal);
     client2.replaceXMLFile(filenameReplace, filenameLocal);
     xml = client2.domDocument().toString();
-    // qDebug() << xml;
+    // sonicDebug() << xml;
     QVERIFY(!xml.contains(QLatin1String("<Action name=\"print\"")));
     QVERIFY(xml.contains(QLatin1String("<Action name=\"home\""))); // modified toolbars
     QVERIFY(!xml.contains(QLatin1String("<ActionProperties>"))); // but no local xml file

@@ -3,6 +3,10 @@ find_package(Qt6 ${REQUIRED_QT_VERSION} CONFIG REQUIRED Xml Test)
 
 include(ECMAddTests)
 
+add_library(xmlgui_autotests_logging STATIC sonic_logging_component.cpp)
+target_link_libraries(xmlgui_autotests_logging PUBLIC Sonic::Logging)
+link_libraries(xmlgui_autotests_logging)
+
 if (HAVE_QTDBUS)
     add_definitions(-DWITH_QTDBUS)
 endif()

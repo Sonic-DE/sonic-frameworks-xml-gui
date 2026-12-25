@@ -10,7 +10,6 @@
 
 #include <QAction>
 #include <QApplication>
-#include <QDebug>
 #include <QMenu>
 #include <QResizeEvent>
 #include <QTemporaryFile>
@@ -20,6 +19,8 @@
 #include <ktoolbar.h>
 #include <kxmlguifactory.h>
 #include <kxmlguiwindow.h>
+
+#include <Sonic/Logging/Log>
 
 class TestXmlGuiWindow : public KXmlGuiWindow
 {
@@ -60,10 +61,10 @@ public:
     KToolBar *toolBarByName(const QString &name)
     {
         KXMLGUIFactory *factory = guiFactory();
-        // qDebug() << "containers:" << factory->containers("ToolBar");
+        // sonicDebug() << "containers:" << factory->containers("ToolBar");
         QWidget *toolBarW = factory->container(name, this);
         if (!toolBarW) {
-            qWarning() << "No toolbar found with name" << name;
+            sonicWarning() << "No toolbar found with name" << name;
         }
         Q_ASSERT(toolBarW);
         KToolBar *toolBar = qobject_cast<KToolBar *>(toolBarW);

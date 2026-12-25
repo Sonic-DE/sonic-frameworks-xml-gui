@@ -8,13 +8,13 @@
 
 #include "kxmlguibuilder.h"
 
-#include "debug.h"
 #include "kmainwindow.h"
 #include "kmenumenuhandler_p.h"
 #include "ktoolbar.h"
 #include "kxmlguiclient.h"
 #include "kxmlguiwindow.h"
 #include "utils_p.h"
+#include <Sonic/Logging/Log>
 
 #include <KAuthorized>
 #include <KLocalizedString>
@@ -166,8 +166,8 @@ QWidget *KXMLGUIBuilder::createContainer(QWidget *parent, int index, const QDomE
         const QString text = textElem.text();
         const QString context = textElem.attribute(d->attrContext);
 
-        // qCDebug(DEBUG_KXMLGUI) << "DOMAIN" << KLocalizedString::applicationDomain();
-        // qCDebug(DEBUG_KXMLGUI) << "ELEMENT TEXT:" << text;
+        // sonicDebug() << "DOMAIN" << KLocalizedString::applicationDomain();
+        // sonicDebug() << "ELEMENT TEXT:" << text;
 
         if (text.isEmpty()) { // still no luck
             i18nText = i18n("No text");
@@ -186,7 +186,7 @@ QWidget *KXMLGUIBuilder::createContainer(QWidget *parent, int index, const QDomE
             }
         }
 
-        // qCDebug(DEBUG_KXMLGUI) << "ELEMENT i18n TEXT:" << i18nText;
+        // sonicDebug() << "ELEMENT i18n TEXT:" << i18nText;
 
         const QString icon = element.attribute(d->attrIcon);
         QIcon pix;
@@ -281,7 +281,7 @@ void KXMLGUIBuilder::removeContainer(QWidget *container, QWidget *parent, QDomEl
             delete static_cast<QStatusBar *>(container);
         }
     } else {
-        qCWarning(DEBUG_KXMLGUI) << "Unhandled container to remove : " << container->metaObject()->className();
+        sonicWarning() << "Unhandled container to remove : " << container->metaObject()->className();
     }
 }
 

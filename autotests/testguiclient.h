@@ -13,7 +13,7 @@
 #include <kxmlguiclient.h>
 #include <kxmlguifactory.h>
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 // because setDOMDocument and setXML are protected
 class TestGuiClient : public KXMLGUIClient
@@ -57,10 +57,10 @@ public:
     // Find a toolbar (created by this guiclient)
     KToolBar *toolBarByName(const QString &name)
     {
-        // qDebug() << "containers:" << factory()->containers("ToolBar");
+        // sonicDebug() << "containers:" << factory()->containers("ToolBar");
         QWidget *toolBarW = factory()->container(name, this);
         if (!toolBarW) {
-            qWarning() << "No toolbar found with name" << name;
+            sonicWarning() << "No toolbar found with name" << name;
         }
         Q_ASSERT(toolBarW);
         KToolBar *toolBar = qobject_cast<KToolBar *>(toolBarW);

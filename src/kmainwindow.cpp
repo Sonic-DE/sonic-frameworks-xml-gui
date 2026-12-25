@@ -598,7 +598,7 @@ void KMainWindow::savePropertiesInternal(KConfig *config, int number)
 void KMainWindow::saveMainWindowSettings(KConfigGroup &cg)
 {
     Q_D(KMainWindow);
-    // qDebug(200) << "KMainWindow::saveMainWindowSettings " << cg.name();
+    // sonicDebug() << "KMainWindow::saveMainWindowSettings " << cg.name();
 
     // Called by session management - or if we want to save the window size anyway
     if (d->autoSaveWindowSize) {
@@ -686,7 +686,7 @@ bool KMainWindow::readPropertiesInternal(KConfig *config, int number)
 void KMainWindow::applyMainWindowSettings(const KConfigGroup &_cg)
 {
     Q_D(KMainWindow);
-    // qDebug(200) << "KMainWindow::applyMainWindowSettings " << cg.name();
+    // sonicDebug() << "KMainWindow::applyMainWindowSettings " << cg.name();
 
     KConfigGroup cg = _cg;
     d->migrateStateDataIfNeeded(cg);
@@ -852,7 +852,7 @@ void KMainWindow::saveAutoSaveSettings()
 {
     Q_D(KMainWindow);
     Q_ASSERT(d->autoSaveSettings);
-    // qDebug(200) << "KMainWindow::saveAutoSaveSettings -> saving settings";
+    // sonicDebug() << "KMainWindow::saveAutoSaveSettings -> saving settings";
     saveMainWindowSettings(d->autoSaveGroup);
     d->autoSaveGroup.sync();
     d->m_stateConfigGroup.sync();

@@ -477,7 +477,7 @@ void tst_KToolBar::testXmlGuiSwitching()
     kmw.guiFactory()->addClient(&firstClient);
 
     {
-        // qDebug() << "Added gui client";
+        // sonicDebug() << "Added gui client";
         KToolBar *mainToolBar = firstClient.toolBarByName(QStringLiteral("mainToolBar"));
         KToolBar *otherToolBar = firstClient.toolBarByName(QStringLiteral("otherToolBar"));
         KToolBar *bigToolBar = firstClient.toolBarByName(QStringLiteral("bigToolBar"));
@@ -494,7 +494,7 @@ void tst_KToolBar::testXmlGuiSwitching()
         hiddenToolBar->show();
     }
     kmw.guiFactory()->removeClient(&firstClient);
-    // qDebug() << "Removed gui client";
+    // sonicDebug() << "Removed gui client";
     QVERIFY(!kmw.guiFactory()->container(QStringLiteral("mainToolBar"), &kmw));
     QVERIFY(!kmw.guiFactory()->container(QStringLiteral("otherToolBar"), &kmw));
     QVERIFY(!kmw.guiFactory()->container(QStringLiteral("bigToolBar"), &kmw));
@@ -503,7 +503,7 @@ void tst_KToolBar::testXmlGuiSwitching()
     QVERIFY(!kmw.guiFactory()->container(QStringLiteral("bigToolBar"), &firstClient));
 
     kmw.guiFactory()->addClient(&firstClient);
-    // qDebug() << "Re-added gui client";
+    // sonicDebug() << "Re-added gui client";
     KToolBar *mainToolBar = firstClient.toolBarByName(QStringLiteral("mainToolBar"));
     KToolBar *otherToolBar = firstClient.toolBarByName(QStringLiteral("otherToolBar"));
     KToolBar *bigToolBar = firstClient.toolBarByName(QStringLiteral("bigToolBar"));

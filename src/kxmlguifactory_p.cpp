@@ -15,7 +15,7 @@
 #include <QList>
 #include <QWidget>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 #include <cassert>
 #include <qnamespace.h>
 
@@ -26,7 +26,7 @@ void ActionList::plug(QWidget *container, int index) const
     QAction *before = nullptr; // Insert after end of widget's current actions (default).
 
     if ((index < 0) || (index > container->actions().count())) {
-        qCWarning(DEBUG_KXMLGUI) << "Index " << index << " is not within range (0 - " << container->actions().count() << ")";
+        sonicWarning() << "Index " << index << " is not within range (0 - " << container->actions().count() << ")";
     } else if (index != container->actions().count()) {
         before = container->actions().at(index); // Insert before indexed action.
     }
@@ -438,7 +438,7 @@ void ContainerNode::dump(int offset)
 {
     QString indent;
     indent.fill(QLatin1Char(' '), offset);
-    qCDebug(DEBUG_KXMLGUI) << qPrintable(indent) << name << tagName << groupName << mergingName << mergingIndices;
+    sonicDebug() << qPrintable(indent) << name << tagName << groupName << mergingName << mergingIndices;
     for (ContainerNode *child : std::as_const(children)) {
         child->dump(offset + 2);
     }
@@ -561,7 +561,7 @@ bool BuildHelper::processActionElement(const QDomElement &e, int idx)
         return false;
     }
 
-    // qCDebug(DEBUG_KXMLGUI) << e.attribute(QStringLiteral("name")) << "->" << action << "inserting at idx=" << idx;
+    // sonicDebug() << e.attribute(QStringLiteral("name")) << "->" << action << "inserting at idx=" << idx;
 
     QAction *before = nullptr;
     if (idx >= 0 && idx < parentNode->container->actions().count()) {
@@ -649,11 +649,11 @@ void BuildHelper::processMergeElement(const QString &tag, const QString &name, c
     QString mergingName(name);
     if (mergingName.isEmpty()) {
         if (equals(tag, tagDefineGroup)) {
-            qCCritical(DEBUG_KXMLGUI) << "cannot define group without name!";
+            sonicCritical() << "cannot define group without name!";
             return;
         }
         if (equals(tag, tagActionList)) {
-            qCCritical(DEBUG_KXMLGUI) << "cannot define actionlist without name!";
+            sonicCritical() << "cannot define actionlist without name!";
             return;
         }
         mergingName = defaultMergingName;
@@ -758,7 +758,7 @@ void BuildHelper::processContainerElement(const QDomElement &e, const QString &t
                     bar->addXMLGUIClient(m_state.guiClient);
                 }
             } else {
-                qCWarning(DEBUG_KXMLGUI) << "toolbar container is not a KToolBar";
+                sonicWarning() << "toolbar container is not a KToolBar";
             }
         }
     }

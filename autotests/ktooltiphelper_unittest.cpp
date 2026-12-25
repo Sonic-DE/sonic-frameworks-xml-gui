@@ -22,6 +22,8 @@
 #include <QToolTip>
 #include <QWhatsThis>
 
+#include <Sonic/Logging/Log>
+
 #include <memory>
 
 inline bool isWindowsCI()
@@ -42,7 +44,7 @@ QString KToolTipHelper_UnitTest::shownToolTip(QWidget *widget)
         },
         3000);
     if (!resetWorked) {
-        qWarning("The tooltip did not properly hide itself after moving to an area without tooltip.");
+        sonicWarning() << "The tooltip did not properly hide itself after moving to an area without tooltip.";
     }
 
     QTest::mouseMove(widget);
@@ -165,13 +167,13 @@ void KToolTipHelper_UnitTest::testQToolButton()
     action->setShortcut(Qt::CTRL | Qt::Key_K);
     const QString toolTip(shownToolTip(m_toolButton));
     QVERIFY(toolTip.contains(action->toolTip()));
-    // qDebug("%s > %s", qPrintable(toolTip), qPrintable(action->toolTip()));
+    // sonicDebug() << toolTip << ">" << action->toolTip();
     QVERIFY2(toolTip.length() > action->toolTip().length(), "The Keyboard shortcut should be visible.");
 
     action->setWhatsThis(QStringLiteral("action's whatsThis"));
     const QString toolTipWithWhatsThisHint(shownToolTip(m_toolButton));
     QVERIFY(toolTipWithWhatsThisHint.contains(toolTip));
-    // qDebug("%s > %s", qPrintable(toolTipWithWhatsThisHint), qPrintable(toolTip));
+    // sonicDebug() << toolTipWithWhatsThisHint << ">" << toolTip;
     QVERIFY2(toolTipWithWhatsThisHint.length() > toolTip.length(), "The whatsThisHint should be visible.");
 
     action->setShortcut(QKeySequence());

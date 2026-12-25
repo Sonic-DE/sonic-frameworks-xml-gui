@@ -26,7 +26,7 @@
 #include "kshortcutschemeshelper_p.h"
 #include "kshortcutsdialog.h"
 #include "kxmlguiclient.h"
-#include <debug.h>
+#include <Sonic/Logging/Log>
 
 KShortcutSchemesEditor::KShortcutSchemesEditor(KShortcutsDialog *parent)
     : QGroupBox(i18nc("@title:group", "Shortcut Schemes"), parent)
@@ -84,11 +84,11 @@ void KShortcutSchemesEditor::refreshSchemes()
     const QStringList shortcutsDirs = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation,
                                                                 QCoreApplication::applicationName() + QLatin1String("/shortcuts"),
                                                                 QStandardPaths::LocateDirectory);
-    qCDebug(DEBUG_KXMLGUI) << "shortcut scheme dirs:" << shortcutsDirs;
+    sonicDebug() << "shortcut scheme dirs:" << shortcutsDirs;
     for (const QString &dir : shortcutsDirs) {
         const auto files = QDir(dir).entryList(QDir::Files | QDir::NoDotAndDotDot);
         for (const QString &file : files) {
-            qCDebug(DEBUG_KXMLGUI) << "shortcut scheme file:" << file;
+            sonicDebug() << "shortcut scheme file:" << file;
             schemes << file;
         }
     }
@@ -98,13 +98,13 @@ void KShortcutSchemesEditor::refreshSchemes()
 
     KConfigGroup group(KSharedConfig::openConfig(), QStringLiteral("Shortcut Schemes"));
     const QString currentScheme = group.readEntry("Current Scheme", "Default");
-    qCDebug(DEBUG_KXMLGUI) << "Current Scheme" << currentScheme;
+    sonicDebug() << "Current Scheme" << currentScheme;
 
     const int schemeIdx = m_schemesList->findText(currentScheme);
     if (schemeIdx > -1) {
         m_schemesList->setCurrentIndex(schemeIdx);
     } else {
-        qCWarning(DEBUG_KXMLGUI) << "Current scheme" << currentScheme << "not found in" << shortcutsDirs;
+        sonicWarning() << "Current scheme" << currentScheme << "not found in" << shortcutsDirs;
     }
 }
 
@@ -126,7 +126,7 @@ void KShortcutSchemesEditor::newScheme()
     QDir().mkpath(QFileInfo(newSchemeFileName).absolutePath());
     QFile schemeFile(newSchemeFileName);
     if (!schemeFile.open(QFile::WriteOnly | QFile::Truncate)) {
-        qCWarning(DEBUG_KXMLGUI) << "Couldn't write to" << newSchemeFileName;
+        sonicWarning() << "Couldn't write to" << newSchemeFileName;
         return;
     }
 

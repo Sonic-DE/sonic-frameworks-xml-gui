@@ -8,8 +8,8 @@
 */
 
 #include "kedittoolbar.h"
-#include "debug.h"
 #include "kedittoolbar_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QApplication>

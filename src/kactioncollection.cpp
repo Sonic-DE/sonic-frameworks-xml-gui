@@ -17,10 +17,10 @@
 
 #include "kactioncollection.h"
 
-#include "debug.h"
 #include "kactioncategory.h"
 #include "kxmlguiclient.h"
 #include "kxmlguifactory.h"
+#include <Sonic/Logging/Log>
 
 #include <KAuthorized>
 #include <KConfigGroup>
@@ -226,8 +226,8 @@ void KActionCollection::setComponentName(const QString &cName)
             // Its component name is part of an action's signature in the context of
             // global shortcuts and the semantics of changing an existing action's
             // signature are, as it seems, impossible to get right.
-            qCWarning(DEBUG_KXMLGUI) << "KActionCollection::setComponentName does not work on a KActionCollection containing actions with global shortcuts!"
-                                     << cName;
+            sonicWarning() << "KActionCollection::setComponentName does not work on a KActionCollection containing actions with global shortcuts!"
+                           << cName;
             break;
         }
     }
@@ -311,15 +311,15 @@ QAction *KActionCollection::addAction(const QString &name, QAction *action)
             // The user specified a new name and the action already has a
             // different one. The objectName is used for saving shortcut
             // settings to disk. Both for local and global shortcuts.
-            qCDebug(DEBUG_KXMLGUI) << "Registering action " << objectName << " under new name " << indexName;
+            sonicDebug() << "Registering action " << objectName << " under new name " << indexName;
             // If there is a global shortcuts it's a very bad idea.
 #if HAVE_GLOBALACCEL
             if (KGlobalAccel::self()->hasShortcut(action)) {
                 // In debug mode assert
                 Q_ASSERT(!KGlobalAccel::self()->hasShortcut(action));
                 // In release mode keep the old name
-                qCCritical(DEBUG_KXMLGUI) << "Changing action name from " << objectName << " to " << indexName
-                                          << "\nignored because of active global shortcut.";
+                sonicCritical() << "Changing action name from " << objectName << " to " << indexName
+                                << "\nignored because of active global shortcut.";
                 indexName = objectName;
             }
 #endif
@@ -574,7 +574,7 @@ void KActionCollection::readSettings(KConfigGroup *config)
         }
     });
 
-    // qCDebug(DEBUG_KXMLGUI) << " done";
+    // sonicDebug() << " done";
 }
 
 void KActionCollection::exportGlobalShortcuts(KConfigGroup *config, bool writeAll) const
@@ -592,7 +592,7 @@ void KActionCollection::exportGlobalShortcuts(KConfigGroup *config, bool writeAl
         // If the action name starts with unnamed- spit out a warning. That name
         // will change at will and will break loading writing
         if (actionName.startsWith(QLatin1String("unnamed-"))) {
-            qCCritical(DEBUG_KXMLGUI) << "Skipped exporting Shortcut for action without name " << action->text() << "!";
+            sonicCritical() << "Skipped exporting Shortcut for action without name " << action->text() << "!";
             return;
         }
 
@@ -610,13 +610,13 @@ void KActionCollection::exportGlobalShortcuts(KConfigGroup *config, bool writeAl
                 if (s.isEmpty()) {
                     s = QStringLiteral("none");
                 }
-                qCDebug(DEBUG_KXMLGUI) << "\twriting " << actionName << " = " << s;
+                sonicDebug() << "\twriting " << actionName << " = " << s;
                 config->writeEntry(actionName, s, flags);
             }
             // Otherwise, this key is the same as default
             //  but exists in config file.  Remove it.
             else if (bConfigHasAction) {
-                qCDebug(DEBUG_KXMLGUI) << "\tremoving " << actionName << " because == default";
+                sonicDebug() << "\tremoving " << actionName << " because == default";
                 config->deleteEntry(actionName, flags);
             }
         }
@@ -637,7 +637,7 @@ bool KActionCollectionPrivate::writeKXMLGUIConfigFile()
         return false;
     }
 
-    qCDebug(DEBUG_KXMLGUI) << "xmlFile=" << kxmlguiClient->xmlFile();
+    sonicDebug() << "xmlFile=" << kxmlguiClient->xmlFile();
 
     QString attrShortcut = QStringLiteral("shortcut");
 
@@ -660,16 +660,16 @@ bool KActionCollectionPrivate::writeKXMLGUIConfigFile()
         // If the action name starts with unnamed- spit out a warning and ignore
         // it. That name will change at will and will break loading writing
         if (actionName.startsWith(QLatin1String("unnamed-"))) {
-            qCCritical(DEBUG_KXMLGUI) << "Skipped writing shortcut for action " << actionName << "(" << action->text() << ")!";
+            sonicCritical() << "Skipped writing shortcut for action " << actionName << "(" << action->text() << ")!";
             return;
         }
 
         bool bSameAsDefault = (action->shortcuts() == q->defaultShortcuts(action));
-        qCDebug(DEBUG_KXMLGUI) << "name = " << actionName << " shortcut = " << QKeySequence::listToString(action->shortcuts())
+        sonicDebug() << "name = " << actionName << " shortcut = " << QKeySequence::listToString(action->shortcuts())
 #if HAVE_GLOBALACCEL
-                               << " globalshortcut = " << QKeySequence::listToString(KGlobalAccel::self()->shortcut(action))
+                     << " globalshortcut = " << QKeySequence::listToString(KGlobalAccel::self()->shortcut(action))
 #endif
-                               << " def = " << QKeySequence::listToString(q->defaultShortcuts(action));
+                     << " def = " << QKeySequence::listToString(q->defaultShortcuts(action));
 
         // now see if this element already exists
         // and create it if necessary (unless bSameAsDefault)
@@ -680,7 +680,7 @@ bool KActionCollectionPrivate::writeKXMLGUIConfigFile()
 
         if (bSameAsDefault) {
             act_elem.removeAttribute(attrShortcut);
-            // qCDebug(DEBUG_KXMLGUI) << "act_elem.attributes().count() = " << act_elem.attributes().count();
+            // sonicDebug() << "act_elem.attributes().count() = " << act_elem.attributes().count();
             if (act_elem.attributes().count() == 1) {
                 elem.removeChild(act_elem);
             }
@@ -725,7 +725,7 @@ void KActionCollection::writeSettings(KConfigGroup *config, bool writeAll, QActi
         // If the action name starts with unnamed- spit out a warning and ignore
         // it. That name will change at will and will break loading writing
         if (actionName.startsWith(QLatin1String("unnamed-"))) {
-            qCCritical(DEBUG_KXMLGUI) << "Skipped saving Shortcut for action without name " << action->text() << "!";
+            sonicCritical() << "Skipped saving Shortcut for action without name " << action->text() << "!";
             return;
         }
 
@@ -749,13 +749,13 @@ void KActionCollection::writeSettings(KConfigGroup *config, bool writeAll, QActi
                 if (s.isEmpty()) {
                     s = QStringLiteral("none");
                 }
-                qCDebug(DEBUG_KXMLGUI) << "\twriting " << actionName << " = " << s;
+                sonicDebug() << "\twriting " << actionName << " = " << s;
                 config->writeEntry(actionName, s, flags);
 
             } else if (bConfigHasAction) {
                 // Otherwise, this key is the same as default but exists in
                 // config file. Remove it.
-                qCDebug(DEBUG_KXMLGUI) << "\tremoving " << actionName << " because == default";
+                sonicDebug() << "\tremoving " << actionName << " because == default";
                 config->deleteEntry(actionName, flags);
             }
         }

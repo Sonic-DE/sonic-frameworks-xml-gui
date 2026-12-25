@@ -12,8 +12,8 @@
 
 #include "kkeysequencewidget.h"
 
-#include "debug.h"
 #include "kactioncollection.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QApplication>

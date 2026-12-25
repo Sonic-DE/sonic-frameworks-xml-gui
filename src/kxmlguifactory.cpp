@@ -10,7 +10,6 @@
 
 #include "kxmlguifactory.h"
 
-#include "debug.h"
 #include "kactioncollection.h"
 #include "kshortcutschemeshelper_p.h"
 #include "kshortcutsdialog.h"
@@ -18,6 +17,7 @@
 #include "kxmlguiclient.h"
 #include "kxmlguifactory_p.h"
 #include "utils_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QCoreApplication>
@@ -115,7 +115,7 @@ QString KXMLGUIFactory::readConfigFile(const QString &filename, const QString &_
 
     QFile file(xml_file);
     if (xml_file.isEmpty() || !file.open(QIODevice::ReadOnly)) {
-        qCCritical(DEBUG_KXMLGUI) << "No such XML file" << filename;
+        sonicCritical() << "No such XML file" << filename;
         return QString();
     }
 
@@ -136,7 +136,7 @@ bool KXMLGUIFactory::saveConfigFile(const QDomDocument &doc, const QString &file
     QDir().mkpath(fileInfo.absolutePath());
     QFile file(xml_file);
     if (xml_file.isEmpty() || !file.open(QIODevice::WriteOnly)) {
-        qCCritical(DEBUG_KXMLGUI) << "Could not write to" << filename;
+        sonicCritical() << "Could not write to" << filename;
         return false;
     }
 
@@ -172,7 +172,7 @@ KXMLGUIFactory::~KXMLGUIFactory()
 
 void KXMLGUIFactory::addClient(KXMLGUIClient *client)
 {
-    // qCDebug(DEBUG_KXMLGUI) << client;
+    // sonicDebug() << client;
     if (client->factory()) {
         if (client->factory() == this) {
             return;
@@ -195,7 +195,7 @@ void KXMLGUIFactory::addClient(KXMLGUIClient *client)
         d->m_clients.append(client);
     }
     // else
-    // qCDebug(DEBUG_KXMLGUI) << "XMLGUI client already added " << client;
+    // sonicDebug() << "XMLGUI client already added " << client;
 
     // Tell the client that plugging in is process and
     //  let it know what builder widget its mainwindow shortcuts
@@ -268,10 +268,10 @@ void KXMLGUIFactory::addClient(KXMLGUIClient *client)
               unaddedActions += action->objectName() + ' ';
 
         if (!unaddedActions.isEmpty())
-          qCWarning(DEBUG_KXMLGUI) << "The following actions are not plugged into the gui (shortcuts will not work): " << unaddedActions;
+          sonicWarning() << "The following actions are not plugged into the gui (shortcuts will not work): " << unaddedActions;
     */
 
-    //    qCDebug(DEBUG_KXMLGUI) << "addClient took " << dt.elapsed();
+    //    sonicDebug() << "addClient took " << dt.elapsed();
 }
 
 void KXMLGUIFactory::refreshActionProperties()
@@ -313,7 +313,7 @@ void KXMLGUIFactoryPrivate::refreshActionProperties(KXMLGUIClient *client, const
 {
     // try to find and apply shortcuts schemes
     const QString schemeName = KShortcutSchemesHelper::currentShortcutSchemeName();
-    // qCDebug(DEBUG_KXMLGUI) << client->componentName() << ": applying shortcut scheme" << schemeName;
+    // sonicDebug() << client->componentName() << ": applying shortcut scheme" << schemeName;
 
     if (schemeName != QLatin1String("Default")) {
         applyShortcutScheme(schemeName, client, actions);
@@ -325,7 +325,7 @@ void KXMLGUIFactoryPrivate::refreshActionProperties(KXMLGUIClient *client, const
                 QList<QKeySequence> shortcut = savedDefaultShortcut.value<QList<QKeySequence>>();
                 action->setShortcuts(shortcut);
                 action->setProperty("defaultShortcuts", QVariant::fromValue(shortcut));
-                // qCDebug(DEBUG_KXMLGUI) << "scheme said" << action->shortcut().toString() << "for action" << action->objectName();
+                // sonicDebug() << "scheme said" << action->shortcut().toString() << "for action" << action->objectName();
             } else {
                 action->setShortcuts(QList<QKeySequence>());
             }
@@ -356,13 +356,13 @@ void KXMLGUIFactoryPrivate::saveDefaultActionProperties(const QList<QAction *> &
         // Check if the default shortcut is set
         QList<QKeySequence> defaultShortcut = action->property("defaultShortcuts").value<QList<QKeySequence>>();
         QList<QKeySequence> activeShortcut = action->shortcuts();
-        // qCDebug(DEBUG_KXMLGUI) << action->objectName() << "default=" << defaultShortcut.toString() << "active=" << activeShortcut.toString();
+        // sonicDebug() << action->objectName() << "default=" << defaultShortcut.toString() << "active=" << activeShortcut.toString();
 
         // Check if we have an empty default shortcut and an non empty
         // custom shortcut. Print out a warning and correct the mistake.
         if ((!activeShortcut.isEmpty()) && defaultShortcut.isEmpty()) {
-            qCCritical(DEBUG_KXMLGUI) << "Shortcut for action " << action->objectName() << action->text()
-                                      << "set with QAction::setShortcut()! Use KActionCollection::setDefaultShortcut(s) instead.";
+            sonicCritical() << "Shortcut for action " << action->objectName() << action->text()
+                            << "set with QAction::setShortcut()! Use KActionCollection::setDefaultShortcut(s) instead.";
             action->setProperty("_k_DefaultShortcut", QVariant::fromValue(activeShortcut));
         } else {
             action->setProperty("_k_DefaultShortcut", QVariant::fromValue(defaultShortcut));
@@ -372,7 +372,7 @@ void KXMLGUIFactoryPrivate::saveDefaultActionProperties(const QList<QAction *> &
 
 void KXMLGUIFactory::changeShortcutScheme(const QString &scheme)
 {
-    qCDebug(DEBUG_KXMLGUI) << "Changing shortcut scheme to" << scheme;
+    sonicDebug() << "Changing shortcut scheme to" << scheme;
     KConfigGroup cg = KSharedConfig::openConfig()->group(QStringLiteral("Shortcut Schemes"));
     cg.writeEntry("Current Scheme", scheme);
 
@@ -386,7 +386,7 @@ void KXMLGUIFactory::forgetClient(KXMLGUIClient *client)
 
 void KXMLGUIFactory::removeClient(KXMLGUIClient *client)
 {
-    // qCDebug(DEBUG_KXMLGUI) << client;
+    // sonicDebug() << client;
 
     // don't try to remove the client's GUI if we didn't build it
     if (!client || client->factory() != this) {
@@ -407,7 +407,7 @@ void KXMLGUIFactory::removeClient(KXMLGUIClient *client)
         removeClient(child);
     }
 
-    // qCDebug(DEBUG_KXMLGUI) << "calling removeRecursive";
+    // sonicDebug() << "calling removeRecursive";
 
     d->pushState();
 
@@ -624,7 +624,7 @@ void KXMLGUIFactoryPrivate::configureAction(QAction *action, const QDomAttr &att
         propertyValue = QVariant(attribute.value());
     }
     if (!isShortcut && !action->setProperty(attrName.toLatin1().constData(), propertyValue)) {
-        qCWarning(DEBUG_KXMLGUI) << "Error: Unknown action property " << attrName << " will be ignored!";
+        sonicWarning() << "Error: Unknown action property " << attrName << " will be ignored!";
     }
 }
 
@@ -647,15 +647,15 @@ void KXMLGUIFactoryPrivate::applyShortcutScheme(const QString &schemeName, KXMLG
         schemeFileName = KShortcutSchemesHelper::applicationShortcutSchemeFileName(schemeName);
     }
     if (schemeFileName.isEmpty()) {
-        qCWarning(DEBUG_KXMLGUI) << client->componentName() << ": shortcut scheme file not found:" << schemeName << "after trying"
-                                 << QCoreApplication::applicationName() << "and" << client->componentName();
+        sonicWarning() << client->componentName() << ": shortcut scheme file not found:" << schemeName << "after trying"
+                       << QCoreApplication::applicationName() << "and" << client->componentName();
         return;
     }
 
     QDomDocument scheme;
     QFile schemeFile(schemeFileName);
     if (schemeFile.open(QIODevice::ReadOnly)) {
-        qCDebug(DEBUG_KXMLGUI) << client->componentName() << ": found shortcut scheme XML" << schemeFileName;
+        sonicDebug() << client->componentName() << ": found shortcut scheme XML" << schemeFileName;
         scheme.setContent(&schemeFile);
     }
 
@@ -668,12 +668,12 @@ void KXMLGUIFactoryPrivate::applyShortcutScheme(const QString &schemeName, KXMLG
 
     // Check if we really have the shortcut configuration here
     if (!actionPropElement.isNull()) {
-        // qCDebug(DEBUG_KXMLGUI) << "Applying shortcut scheme for XMLGUI client" << client->componentName();
+        // sonicDebug() << "Applying shortcut scheme for XMLGUI client" << client->componentName();
 
         // Apply all shortcuts we have
         applyActionProperties(actionPropElement, KXMLGUIFactoryPrivate::SetDefaultShortcut);
         //} else {
-        // qCDebug(DEBUG_KXMLGUI) << "Invalid shortcut scheme file";
+        // sonicDebug() << "Invalid shortcut scheme file";
     }
 }
 
@@ -684,7 +684,7 @@ void KXMLGUIFactory::showConfigureShortcutsDialog()
 
     for (KXMLGUIClient *client : std::as_const(d->m_clients)) {
         if (client) {
-            qCDebug(DEBUG_KXMLGUI) << "Adding collection from client" << client->componentName() << "with" << client->actionCollection()->count() << "actions";
+            sonicDebug() << "Adding collection from client" << client->componentName() << "with" << client->actionCollection()->count() << "actions";
 
             dlg->addCollection(client->actionCollection(), client->componentName());
         }

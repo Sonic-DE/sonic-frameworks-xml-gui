@@ -9,7 +9,7 @@
 */
 
 #include "ktoolbareditor.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QAbstractListModel>
 #include <QAction>
@@ -953,7 +953,7 @@ void KToolBarEditor::restoreDefaults()
             }
             if (QFile::exists(file)) {
                 if (!QFile::remove(file)) {
-                    qCWarning(DEBUG_KXMLGUI) << "Could not delete" << file;
+                    sonicWarning() << "Could not delete" << file;
                 }
             }
         }
@@ -979,7 +979,7 @@ void KToolBarEditor::restoreDefaults()
 
     if (QFile::exists(xml_file)) {
         if (!QFile::remove(xml_file)) {
-            qCWarning(DEBUG_KXMLGUI) << "Could not delete " << xml_file;
+            sonicWarning() << "Could not delete " << xml_file;
         }
     }
 

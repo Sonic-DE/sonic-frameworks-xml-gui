@@ -12,6 +12,8 @@
 #include <QLineEdit>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 #include <kactioncollection.h>
 #include <kmainwindow.h>
 #include <kxmlguibuilder.h>
@@ -19,7 +21,7 @@
 
 void Client::slotSec()
 {
-    qDebug() << "Client::slotSec()";
+    sonicDebug() << "Client::slotSec()";
 }
 
 int main(int argc, char **argv)

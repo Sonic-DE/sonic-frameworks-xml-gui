@@ -15,7 +15,6 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
-#include <QDebug>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -90,7 +89,7 @@ bool KCheckAccelerators::eventFilter(QObject * /*obj*/, QEvent *e)
     case QEvent::Paint:
         return false;
     default:
-        // qCDebug(DEBUG_KXMLGUI) << "KCheckAccelerators::eventFilter " << e->type()
+        // sonicDebug() << "KCheckAccelerators::eventFilter " << e->type()
         // << " " << autoCheck;
         break;
     }
